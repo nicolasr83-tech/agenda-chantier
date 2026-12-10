@@ -1021,6 +1021,15 @@ function renderNotificationCenter(alerts=vehicleRevisionAlerts()){
   const toggle=document.getElementById("notification-toggle");
   const list=document.getElementById("notification-list");
   if(!count||!toggle||!list)return;
+  const alertIndexes=new Set(alerts.map(alert=>alert.index));
+  document.querySelectorAll("#s-vehicle-list .vehicle-card .vehicle-revision-warning").forEach(warning=>{
+    const index=Number(warning.closest(".vehicle-card")?.dataset.vehicleIndex);
+    if(!Number.isInteger(index)||alertIndexes.has(index))return;
+    const vehicle=sheetVehicles[index];
+    if(!vehicle)return;
+    alerts.push({index,icon:"🚗",title:`Révision ${vehicle.registration}`,detail:warning.textContent.trim()});
+    alertIndexes.add(index);
+  });
   count.textContent=String(alerts.length);
   count.classList.toggle("empty",alerts.length===0);
   toggle.setAttribute("aria-label",`${alerts.length} notification${alerts.length===1?"":"s"}`);
@@ -2508,7 +2517,7 @@ function renderSidebarVehicles(){
       <span class="vehicle-defect-description">• ${htmlEscape(defect.description)}<span class="vehicle-defect-date">Créé le ${htmlEscape(formatDateShort(defect.createdAt)||"date inconnue")} · Masqué le ${htmlEscape(formatDateShort(defect.deletedAt))}</span></span>
       <button class="vehicle-defect-history-delete" onclick="deleteVehicleDefectHistory(${index},${defect._sheetRow})" title="Supprimer définitivement de l’historique">Supprimer</button>
     </div>`).join("");
-    return `<div class="s-item vehicle-card ${busy?"vehicle-item-busy":""}" role="group" tabindex="0" aria-label="Véhicule ${htmlEscape(vehicle.registration)}. Entrée pour ouvrir la fiche." onclick="if(!event.target.closest('button,input,select'))openVehicleDetails(${index})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openVehicleDetails(${index})}">
+    return `<div class="s-item vehicle-card ${busy?"vehicle-item-busy":""}" data-vehicle-index="${index}" role="group" tabindex="0" aria-label="Véhicule ${htmlEscape(vehicle.registration)}. Entrée pour ouvrir la fiche." onclick="if(!event.target.closest('button,input,select'))openVehicleDetails(${index})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openVehicleDetails(${index})}">
       <div style="font-size:18px">🚗</div>
       <div class="vehicle-card-main">
         <div class="s-name">${htmlEscape(vehicle.registration)} <span class="vehicle-status ${vehicleStatusClass(vehicle.status)}">${htmlEscape(vehicle.status)}</span></div>
