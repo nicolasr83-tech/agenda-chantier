@@ -25,7 +25,22 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
 
 /* Header */
 .header{background:var(--navy);color:var(--white);display:flex;align-items:center;padding:0 12px;height:56px;gap:8px;position:relative;z-index:200}
-.header h1{font-size:15px;font-weight:700;flex:1}
+.header h1{font-size:15px;font-weight:700;flex:0 0 auto}
+.notification-center{position:relative;display:flex;justify-content:center;flex:1;min-width:0}
+.notification-toggle{max-width:100%;height:34px;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(255,255,255,.1);color:var(--white);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notification-toggle:hover,.notification-toggle[aria-expanded="true"]{background:rgba(255,255,255,.2)}
+.notification-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin:0 4px;padding:0 5px;border-radius:10px;background:var(--red);color:var(--white);font-size:11px}
+.notification-count.empty{background:rgba(255,255,255,.2)}
+.notification-panel{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(380px,calc(100vw - 24px));max-height:min(65vh,440px);overflow-y:auto;background:var(--white);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.2);z-index:500}
+.notification-panel.open{display:block}
+.notification-panel-title{padding:11px 13px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--navy)}
+.notification-list{padding:4px 8px}
+.notification-item{display:flex;gap:9px;padding:9px 5px;border-bottom:1px solid var(--border);font-size:12px;line-height:1.4}
+.notification-item:last-child{border-bottom:0}
+.notification-item-icon{flex:0 0 auto}
+.notification-item strong{display:block;color:var(--navy)}
+.notification-item small{display:block;margin-top:2px;color:var(--muted);font-size:11px}
+.notification-empty{padding:14px;color:var(--muted);font-size:12px;text-align:center}
 .user-chip{display:flex;align-items:center;gap:6px;cursor:pointer}
 .user-avatar{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.4);object-fit:cover}
 .user-name{font-size:11px;color:rgba(255,255,255,.8);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -103,6 +118,10 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
 .vehicle-history{font-size:10px;color:var(--muted);padding:3px 0 3px 30px}
 .vehicle-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
 .vehicle-card{display:flex;align-items:flex-start}
+.vehicle-card{cursor:pointer}
+.vehicle-card:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.vehicle-card-main{flex:1;min-width:0}
+.vehicle-revision-warning{margin-top:5px;color:var(--red);font-size:10px;font-weight:700}
 .vehicle-card-details{font-size:11px;color:var(--muted);margin:3px 0}
 .vehicle-card-collaborator{font-size:11px;color:var(--text);margin-top:5px}
 .vehicle-defects{margin-top:7px;padding-top:6px;border-top:1px solid var(--border)}
@@ -208,6 +227,15 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
 .modal-bg.open{display:flex}
 .modal{background:var(--white);border-radius:14px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
 .modal.large-modal{max-width:900px}
+.vehicle-detail-modal{max-width:620px}
+.vehicle-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.vehicle-detail-item{padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--grey)}
+.vehicle-detail-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.vehicle-detail-value{margin-top:4px;font-size:13px;font-weight:600;color:var(--navy);overflow-wrap:anywhere}
+.vehicle-history-title{margin:16px 0 7px;font-size:12px;font-weight:700;color:var(--navy)}
+.vehicle-history-table{width:100%;border-collapse:collapse;font-size:11px}
+.vehicle-history-table th,.vehicle-history-table td{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left}
+.vehicle-history-table th{color:var(--muted);font-size:10px;text-transform:uppercase}
 .modal-header{padding:16px 16px 0;display:flex;align-items:flex-start;justify-content:space-between}
 .modal-title{font-size:16px;font-weight:700;color:var(--navy)}
 .modal-date{font-size:12px;color:var(--muted);margin-top:2px}
@@ -257,6 +285,17 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
 
 /* Mobile responsive */
 @media(max-width:768px){
+  .header{gap:5px;padding:0 7px}
+  .header h1{font-size:12px;max-width:78px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .header .btn-pill{height:30px;padding:0 6px;font-size:10px;gap:3px}
+  .notification-center{flex:0 0 auto}
+  .notification-toggle{width:44px;height:30px;padding:0 5px;font-size:0}
+  .notification-toggle::before{content:"🔔";font-size:13px}
+  .notification-toggle .notification-count{min-width:17px;height:17px;margin:0;padding:0 3px;font-size:10px}
+  .user-name{display:none}
+  .notification-panel{position:fixed;top:64px;left:auto;right:8px;transform:none;width:min(380px,calc(100vw - 16px))}
+  .vehicle-detail-grid{gap:6px}
+  .vehicle-detail-item{padding:8px}
   .cal-nav{flex-wrap:wrap;padding:6px 8px}
   .cal-title{flex:1 1 120px;order:0}
   .cal-date-select{font-size:14px}
@@ -405,6 +444,15 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
 <div class="header">
   <button class="btn-icon" onclick="toggleSidebar()" title="Panneau">☰</button>
   <h1>Arragon Planning</h1>
+  <div class="notification-center" id="notification-center">
+    <button class="notification-toggle" id="notification-toggle" aria-expanded="false" aria-controls="notification-panel" onclick="toggleNotificationPanel(event)">
+      🔔 <span class="notification-count empty" id="notification-count">0</span> notification
+    </button>
+    <div class="notification-panel" id="notification-panel" role="region" aria-label="Notifications">
+      <div class="notification-panel-title">Notifications</div>
+      <div class="notification-list" id="notification-list"></div>
+    </div>
+  </div>
   <button class="btn-pill" onclick="openRecapPage()" title="Récap pointage par chantier">📊 Pointage</button>
   <button class="btn-pill" onclick="openExpensesPage()" title="Gestion des frais">Frais</button>
   <div id="user-bar"><button class="btn-signin-h" onclick="signIn()">Se connecter</button></div>
@@ -598,6 +646,12 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
             <div class="s-field"><label>Kilométrage actuel</label><input id="f-vehicle-mileage" type="number" min="0" step="1" placeholder="0"></div>
             <div class="s-field"><label>Mis à jour le</label><input id="f-vehicle-mileage-date" type="date"></div>
           </div>
+          <div class="s-form-title" style="margin-top:10px">Suivi des révisions</div>
+          <div class="s-grid2">
+            <div class="s-field"><label>Date dernière révision</label><input id="f-vehicle-revision-date" type="date"></div>
+            <div class="s-field"><label>Km dernière révision</label><input id="f-vehicle-revision-mileage" type="number" min="0" step="1" placeholder="0"></div>
+          </div>
+          <div class="s-field"><label>Intervalle entre révisions (km)</label><input id="f-vehicle-revision-interval" type="number" min="1" step="1" placeholder="Ex. 20000"></div>
           <div class="s-field">
             <label style="display:flex;align-items:center;justify-content:space-between">Défauts / désordres
               <button type="button" class="btn-add-s" id="vehicle-defect-add-btn" onclick="toggleVehicleDefectFormEditor()" title="Ajouter un défaut" style="width:25px;height:25px;font-size:16px">＋</button>
@@ -721,6 +775,20 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
       <button class="btn-modal-del" id="btn-del" onclick="deleteEvent()" style="display:none" title="Supprimer">🗑</button>
       <button class="btn-modal-cancel" onclick="closeModal()">Annuler</button>
       <button class="btn-modal-save" onclick="saveEvent()" id="btn-modal-save">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="vehicle-detail-modal-bg" style="z-index:320" onclick="if(event.target===this)closeVehicleDetails()">
+  <div class="modal vehicle-detail-modal">
+    <div class="modal-header">
+      <div><div class="modal-title" id="vehicle-detail-title">Fiche véhicule</div><div class="modal-date" id="vehicle-detail-subtitle"></div></div>
+      <button class="modal-close" onclick="closeVehicleDetails()" aria-label="Fermer">✕</button>
+    </div>
+    <div class="modal-body" id="vehicle-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn-modal-cancel" onclick="closeVehicleDetails()">Fermer</button>
+      <button class="btn-modal-save" id="vehicle-detail-edit" onclick="editVehicleFromDetails()">Modifier le véhicule</button>
     </div>
   </div>
 </div>
@@ -877,7 +945,7 @@ function prestActive(di,code){
   return !!(service&&parseFloat(di[service.priceKey])>0);
 }
 const MONTHS_FR   = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
-const SHEET_TABS  = {dos:"Dossiers", prestations:"Prestations", collabs:"Collaborateurs", mat:"Materiel", clients:"Clients", interlocuteurs:"Interlocuteurs", pointages:"Suivi Pointages", pointagePeriods:"Pointages", vehicles:"Vehicules", vehicleAssignments:"Historique Vehicules", vehicleDefects:"Défauts véhicules"};
+const SHEET_TABS  = {dos:"Dossiers", prestations:"Prestations", collabs:"Collaborateurs", mat:"Materiel", clients:"Clients", interlocuteurs:"Interlocuteurs", pointages:"Suivi Pointages", pointagePeriods:"Pointages", vehicles:"Vehicules", vehicleAssignments:"Historique Vehicules", vehicleDefects:"Défauts véhicules", vehicleRevisions:"Historique Révisions véhicules"};
 SHEET_TABS.expenses="Frais";
 const SECRETARIAT_EMAIL = "secretariat@arragon.fr";
 
@@ -886,7 +954,7 @@ let accessToken=null, currentUser=null, tokenClient=null;
 let curYear=new Date().getFullYear(), curMonth=new Date().getMonth();
 let calAnchorDate=new Date(),calView="month";
 let calendarLoadRequest=0;
-let calEvents=[], sheetDossiers=[], sheetCollabs=[], sheetMat=[], sheetVehicles=[], sheetVehicleAssignments=[], sheetVehicleDefects=[];
+let calEvents=[], sheetDossiers=[], sheetCollabs=[], sheetMat=[], sheetVehicles=[], sheetVehicleAssignments=[], sheetVehicleDefects=[], sheetVehicleRevisions=[];
 let prestationsCI={},prestationsHC=0;
 let sheetClients=[], sheetInterlocuteurs=[]; // référentiels réutilisables (onglets Clients / Interlocuteurs)
 let calFilterCollab=null; // nom du collaborateur sélectionné dans le filtre calendrier, ou null = tous
@@ -898,7 +966,7 @@ let expType="global";
 let hideWeekend=true;
 let selectedMaterielDate=null;
 let selectedVehicleDate=null;
-let vehicleCI={},vehicleHC=0,vehicleAssignmentCI={},vehicleAssignmentHC=0,vehicleDefectCI={},vehicleDefectHC=0;
+let vehicleCI={},vehicleHC=0,vehicleAssignmentCI={},vehicleAssignmentHC=0,vehicleDefectCI={},vehicleDefectHC=0,vehicleRevisionCI={},vehicleRevisionHC=0;
 let openVehicleDefectEditors=new Set(),expandedVehicleDefectLists=new Set(),expandedVehicleDefectHistory=new Set(),savingVehicleDefects=new Set(),deletingVehicleDefects=new Set();
 let currentCollaborator=null,expenseSheetId="",expenseCI={},expenseHC=0,sheetExpenses=[],selectedExpenseRows=new Set(),expenseSummaryData=null,pendingExpenseSpreadsheet=null;
 
@@ -913,6 +981,62 @@ function dosById(num){return sheetDossiers.find(d=>d.num===num);}
 function colLetter(i){return sheetColLetter(i+1);}
 function xlsCell(r,c){return colLetter(c)+(r+1);}
 function formatDateFr(d){if(!d)return"";const dt=new Date(d+"T12:00:00");return dt.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function vehicleRevisionInfo(vehicle){
+  if(!vehicle?.revisionDate||String(vehicle?.revisionMileage??"").trim()==="")return null;
+  const lastMileage=Number(vehicle.revisionMileage),interval=Number(vehicle.revisionInterval);
+  const hasCurrentMileage=String(vehicle.mileage??"").trim()!=="";
+  const currentMileage=hasCurrentMileage?Number(vehicle.mileage):null;
+  if(!Number.isFinite(lastMileage)||!Number.isInteger(interval)||interval<=0||
+    (hasCurrentMileage&&!Number.isFinite(currentMileage)))return null;
+  const nextMileage=lastMileage+interval;
+  const alertMileage=Math.max(lastMileage,nextMileage-1000);
+  return {lastMileage,interval,currentMileage,nextMileage,alertMileage,
+    active:currentMileage!==null&&currentMileage>=alertMileage,overdue:currentMileage!==null&&currentMileage>=nextMileage};
+}
+function closeNotificationPanel(){
+  document.getElementById("notification-panel")?.classList.remove("open");
+  document.getElementById("notification-toggle")?.setAttribute("aria-expanded","false");
+}
+function toggleNotificationPanel(event){
+  event.stopPropagation();
+  const panel=document.getElementById("notification-panel");
+  const isOpen=panel.classList.toggle("open");
+  document.getElementById("notification-toggle").setAttribute("aria-expanded",String(isOpen));
+}
+function renderNotificationCenter(){
+  const count=document.getElementById("notification-count");
+  const toggle=document.getElementById("notification-toggle");
+  const list=document.getElementById("notification-list");
+  if(!count||!toggle||!list)return;
+  const alerts=[];
+  sheetVehicles.forEach((vehicle,index)=>{
+    const revision=vehicleRevisionInfo(vehicle);
+    if(revision?.active){
+      alerts.push({icon:"🚗",title:`Révision ${vehicle.registration}`,
+        detail:revision.overdue
+          ?`Échéance dépassée de ${(revision.currentMileage-revision.nextMileage).toLocaleString("fr-FR")} km · prévue à ${revision.nextMileage.toLocaleString("fr-FR")} km`
+          :`À prévoir à ${revision.nextMileage.toLocaleString("fr-FR")} km · véhicule à ${revision.currentMileage.toLocaleString("fr-FR")} km`,
+        action:`openVehicleDetails(${index})`});
+    }
+  });
+  sheetMat.filter(item=>item.unavailable).forEach(item=>{
+    alerts.push({icon:"🔧",title:`Matériel en révision · ${item.name}`,
+      detail:item.cat||"Indisponible",action:"switchSTab('materiel')"});
+  });
+  count.textContent=String(alerts.length);
+  count.classList.toggle("empty",alerts.length===0);
+  toggle.setAttribute("aria-label",`${alerts.length} notification${alerts.length===1?"":"s"}`);
+  toggle.innerHTML=`🔔 <span class="notification-count ${alerts.length?"":"empty"}">${alerts.length}</span> notification${alerts.length===1?"":"s"} ▾`;
+  list.innerHTML=alerts.length?alerts.map(alert=>`<div class="notification-item" role="button" tabindex="0" onclick="${alert.action};closeNotificationPanel()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${alert.action};closeNotificationPanel()}">
+    <span class="notification-item-icon">${alert.icon}</span><span><strong>${htmlEscape(alert.title)}</strong><small>${htmlEscape(alert.detail)}</small></span>
+  </div>`).join(""):`<div class="notification-empty">Aucune notification</div>`;
+}
+document.addEventListener("click",event=>{
+  if(!event.target.closest("#notification-center"))closeNotificationPanel();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape")closeNotificationPanel();
+});
 
 function showToast(msg,err=false){
   const t=document.getElementById("toast");
@@ -1233,6 +1357,10 @@ async function loadSheetVehicleDefectTable(){
   await ensureSheetHeaders(SHEET_TABS.vehicleDefects,VEHICLE_DEFECT_HEADERS);
   return sheetGetTable(SHEET_TABS.vehicleDefects,VEHICLE_DEFECT_HEADERS,VEHICLE_DEFECT_FALLBACK);
 }
+async function loadSheetVehicleRevisionTable(){
+  await ensureSheetHeaders(SHEET_TABS.vehicleRevisions,VEHICLE_REVISION_HEADERS);
+  return sheetGetTable(SHEET_TABS.vehicleRevisions,VEHICLE_REVISION_HEADERS,VEHICLE_REVISION_FALLBACK);
+}
 async function loadSheetMatTable(){
   const headers=(await sheetGet(SHEET_TABS.mat,"A1:ZZ1"))[0]||[];
   let changed=false;
@@ -1308,13 +1436,17 @@ const EXPENSE_HEADERS = {
 const EXPENSE_TYPES = ["Carburant","Hôtel","Péage","Divers"];
 const VEHICLE_HEADERS = {
   registration:"Immatriculation", make:"Marque", model:"Modèle", status:"Statut",
-  mileage:"Kilométrage", mileageDate:"Date kilométrage"
+  mileage:"Kilométrage", mileageDate:"Date kilométrage", revisionDate:"Date dernière révision",
+  revisionMileage:"Km dernière révision", revisionInterval:"Km entre révisions"
 };
 const VEHICLE_ASSIGNMENT_HEADERS = {
   registration:"Immatriculation", collaborator:"Collaborateur", startDate:"Date début", endDate:"Date fin"
 };
 const VEHICLE_DEFECT_HEADERS = {
   registration:"Immatriculation", description:"Défaut", createdAt:"Date de création", deletedAt:"Date de suppression"
+};
+const VEHICLE_REVISION_HEADERS = {
+  registration:"Immatriculation", date:"Date de révision", mileage:"Kilométrage de révision"
 };
 
 // Positions historiques (avant le passage en lecture par en-tête) — utilisées
@@ -1327,6 +1459,7 @@ const INTERLOC_FALLBACK = {name:0,client:1,email:2,tel:3};
 const VEHICLE_FALLBACK = {registration:0,make:1,model:2,status:3,mileage:4,mileageDate:5};
 const VEHICLE_ASSIGNMENT_FALLBACK = {registration:0,collaborator:1,startDate:2,endDate:3};
 const VEHICLE_DEFECT_FALLBACK = {registration:0,description:1,createdAt:2,deletedAt:3};
+const VEHICLE_REVISION_FALLBACK = {registration:0,date:1,mileage:2};
 const EXPENSE_FALLBACK = {date:0,registration:1,mileage:2,amount:3,updateMileage:4,batchId:5,submittedAt:6,reimbursed:7,type:8,comment:9};
 
 // colIndex/headerCount de chaque onglet, mis en cache après le premier chargement
@@ -1586,6 +1719,7 @@ async function ensureRefTabs(){
     if(!existing.includes(SHEET_TABS.vehicles))requests.push({addSheet:{properties:{title:SHEET_TABS.vehicles}}});
     if(!existing.includes(SHEET_TABS.vehicleAssignments))requests.push({addSheet:{properties:{title:SHEET_TABS.vehicleAssignments}}});
     if(!existing.includes(SHEET_TABS.vehicleDefects))requests.push({addSheet:{properties:{title:SHEET_TABS.vehicleDefects}}});
+    if(!existing.includes(SHEET_TABS.vehicleRevisions))requests.push({addSheet:{properties:{title:SHEET_TABS.vehicleRevisions}}});
     if(requests.length){
       const createResponse=await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}:batchUpdate`,
         {method:"POST",headers:{Authorization:"Bearer "+accessToken,"Content-Type":"application/json"},
@@ -1597,6 +1731,7 @@ async function ensureRefTabs(){
     await ensureSheetHeaders(SHEET_TABS.vehicles,VEHICLE_HEADERS);
     await ensureSheetHeaders(SHEET_TABS.vehicleAssignments,VEHICLE_ASSIGNMENT_HEADERS);
     await ensureSheetHeaders(SHEET_TABS.vehicleDefects,VEHICLE_DEFECT_HEADERS);
+    await ensureSheetHeaders(SHEET_TABS.vehicleRevisions,VEHICLE_REVISION_HEADERS);
     await ensureSheetHeaders(SHEET_TABS.pointagePeriods,POINTAGE_PERIOD_HEADERS);
     const pointageHeaders=Object.values(POINTAGE_HEADERS);
     const pointageHeader=(await sheetGet(SHEET_TABS.pointages,"A1:ZZ1"))[0]||[];
@@ -1657,7 +1792,7 @@ async function loadSheetData(){
       lastRevision:sheetDateToInput(cellOf(r,matCI,"lastRevision")),
       _sheetRow:i+2,
     }));
-    updateMatCategoryOptions();renderSidebarMat();updateModalMat();
+    updateMatCategoryOptions();renderSidebarMat();updateModalMat();renderNotificationCenter();
 
     // Véhicules et historique d'attribution
     try{await loadSheetVehicles();}
@@ -1770,7 +1905,7 @@ async function reloadSheetMat(){
       lastRevision:sheetDateToInput(cellOf(r,matCI,"lastRevision")),
       _sheetRow:i+2,
     }));
-    updateMatCategoryOptions();renderSidebarMat();updateModalMat();
+    updateMatCategoryOptions();renderSidebarMat();updateModalMat();renderNotificationCenter();
     showToast(`${sheetMat.length} matériels chargés ✓`);
   }catch(e){showToast("Erreur rechargement",true);}
   if(btn){btn.textContent="🔄";btn.style.pointerEvents="auto";}
@@ -2248,6 +2383,9 @@ async function loadSheetVehicles(){
     status:cellOf(row,vehicleCI,"status").trim()||"Disponible",
     mileage:cellOf(row,vehicleCI,"mileage").trim(),
     mileageDate:sheetDateToInput(cellOf(row,vehicleCI,"mileageDate")),
+    revisionDate:sheetDateToInput(cellOf(row,vehicleCI,"revisionDate")),
+    revisionMileage:cellOf(row,vehicleCI,"revisionMileage").trim(),
+    revisionInterval:cellOf(row,vehicleCI,"revisionInterval").trim(),
     _sheetRow:i+2,
   })).filter(vehicle=>vehicle.registration);
   const assignments=await loadSheetVehicleAssignmentTable();
@@ -2268,9 +2406,18 @@ async function loadSheetVehicles(){
     deletedAt:sheetDateToInput(cellOf(row,vehicleDefectCI,"deletedAt")),
     _sheetRow:i+2,
   })).filter(defect=>defect.registration&&defect.description);
+  const revisions=await loadSheetVehicleRevisionTable();
+  vehicleRevisionCI=revisions.colIndex;vehicleRevisionHC=revisions.headerCount;
+  sheetVehicleRevisions=revisions.rows.map((row,i)=>({
+    registration:cellOf(row,vehicleRevisionCI,"registration").trim(),
+    date:sheetDateToInput(cellOf(row,vehicleRevisionCI,"date")),
+    mileage:cellOf(row,vehicleRevisionCI,"mileage").trim(),
+    _sheetRow:i+2,
+  })).filter(revision=>revision.registration&&revision.date);
   updateVehicleCollabOptions();
   renderSidebarVehicles();
   updateEventVehicleOptions();
+  renderNotificationCenter();
 }
 async function reloadSheetVehicles(){
   const btn=document.querySelector('[onclick="reloadSheetVehicles()"]');
@@ -2341,6 +2488,7 @@ function renderSidebarVehicles(){
     const busy=eventAssignments.length>0;
     const detail=[vehicle.make,vehicle.model].filter(Boolean).join(" ");
     const mileage=vehicle.mileage!==""&&vehicle.mileage!=null?`${Number(vehicle.mileage).toLocaleString("fr-FR")} km${vehicle.mileageDate?` · ${formatDateShort(vehicle.mileageDate)}`:""}`:"...Km";
+    const revision=vehicleRevisionInfo(vehicle);
     const allDefects=vehicleDefectsFor(vehicle.registration);
     const defects=allDefects.filter(defect=>!defect.deletedAt);
     const archivedDefects=allDefects.filter(defect=>defect.deletedAt);
@@ -2355,11 +2503,12 @@ function renderSidebarVehicles(){
       <span class="vehicle-defect-description">• ${htmlEscape(defect.description)}<span class="vehicle-defect-date">Créé le ${htmlEscape(formatDateShort(defect.createdAt)||"date inconnue")} · Masqué le ${htmlEscape(formatDateShort(defect.deletedAt))}</span></span>
       <button class="vehicle-defect-history-delete" onclick="deleteVehicleDefectHistory(${index},${defect._sheetRow})" title="Supprimer définitivement de l’historique">Supprimer</button>
     </div>`).join("");
-    return `<div class="s-item vehicle-card ${busy?"vehicle-item-busy":""}">
+    return `<div class="s-item vehicle-card ${busy?"vehicle-item-busy":""}" role="group" tabindex="0" aria-label="Véhicule ${htmlEscape(vehicle.registration)}. Entrée pour ouvrir la fiche." onclick="if(!event.target.closest('button,input,select'))openVehicleDetails(${index})" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();openVehicleDetails(${index})}">
       <div style="font-size:18px">🚗</div>
-      <div style="flex:1;min-width:0">
+      <div class="vehicle-card-main">
         <div class="s-name">${htmlEscape(vehicle.registration)} <span class="vehicle-status ${vehicleStatusClass(vehicle.status)}">${htmlEscape(vehicle.status)}</span></div>
         <div class="vehicle-card-details">${htmlEscape(detail||"Marque / modèle non renseignés")} · <span style="white-space:nowrap">${htmlEscape(mileage)}</span></div>
+        ${revision?.active?`<div class="vehicle-revision-warning">${revision.overdue?"⚠ Révision dépassée":"⚠ Révision à prévoir"} · ${revision.nextMileage.toLocaleString("fr-FR")} km</div>`:""}
         ${assignment?`<div class="vehicle-card-collaborator">👤 ${htmlEscape(assignment.collaborator)}</div>`:""}
         ${busy?`<div class="vehicle-event-assignment">⚠️ Déjà affecté : ${[...new Set(eventAssignments.map(eventDisplayName))].map(htmlEscape).join(", ")}</div>`:""}
         <div class="vehicle-defects">
@@ -2379,6 +2528,57 @@ function renderSidebarVehicles(){
     </div>`;
   }).join("");
 }
+function openVehicleDetails(index){
+  const vehicle=sheetVehicles[index];
+  if(!vehicle)return;
+  const revision=vehicleRevisionInfo(vehicle);
+  const assignment=activeVehicleAssignment(vehicle);
+  const nextMileage=revision?`${revision.nextMileage.toLocaleString("fr-FR")} km`:"Non calculée";
+  const details=[
+    ["Immatriculation",vehicle.registration],
+    ["Marque / modèle",[vehicle.make,vehicle.model].filter(Boolean).join(" ")||"Non renseigné"],
+    ["Statut",vehicle.status||"Disponible"],
+    ["Collaborateur attribué",assignment?.collaborator||"Aucun"],
+    ["Kilométrage actuel",vehicle.mileage!==""?`${Number(vehicle.mileage).toLocaleString("fr-FR")} km`:"Non renseigné"],
+    ["Mis à jour le",formatDateShort(vehicle.mileageDate)||"Non renseigné"],
+    ["Dernière révision",vehicle.revisionDate?`${formatDateShort(vehicle.revisionDate)}${vehicle.revisionMileage!==""?` · ${Number(vehicle.revisionMileage).toLocaleString("fr-FR")} km`:""}`:"Non renseignée"],
+    ["Km entre révisions",vehicle.revisionInterval?`${Number(vehicle.revisionInterval).toLocaleString("fr-FR")} km`:"Non renseigné"],
+    ["Prochaine révision",nextMileage],
+  ];
+  const history=sheetVehicleRevisions.filter(item=>item.registration===vehicle.registration)
+    .sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const assignments=sheetVehicleAssignments.filter(item=>item.registration===vehicle.registration)
+    .sort((a,b)=>(b.startDate||"").localeCompare(a.startDate||""));
+  const defects=vehicleDefectsFor(vehicle.registration);
+  document.getElementById("vehicle-detail-title").textContent=vehicle.registration;
+  document.getElementById("vehicle-detail-subtitle").textContent=[vehicle.make,vehicle.model].filter(Boolean).join(" ")||"Fiche véhicule";
+  document.getElementById("vehicle-detail-body").innerHTML=`<div class="vehicle-detail-grid">${details.map(([label,value])=>
+    `<div class="vehicle-detail-item"><div class="vehicle-detail-label">${htmlEscape(label)}</div><div class="vehicle-detail-value">${htmlEscape(value)}</div></div>`
+  ).join("")}</div>
+  <div class="vehicle-history-title">Historique des révisions</div>
+  ${history.length?`<table class="vehicle-history-table"><thead><tr><th>Date</th><th>Kilométrage</th></tr></thead><tbody>${history.map(item=>
+    `<tr><td>${htmlEscape(formatDateShort(item.date)||"—")}</td><td>${htmlEscape(Number(item.mileage).toLocaleString("fr-FR"))} km</td></tr>`
+  ).join("")}</tbody></table>`:`<div class="s-sub">Aucune révision enregistrée dans l’historique.</div>`}`;
+  document.getElementById("vehicle-detail-body").insertAdjacentHTML("beforeend",`
+    <div class="vehicle-history-title">Défauts et désordres</div>
+    ${defects.length?defects.map(item=>`<div class="vehicle-defect ${item.deletedAt?"vehicle-defect-archived":""}">
+      <span class="vehicle-defect-description">• ${htmlEscape(item.description)}<span class="vehicle-defect-date">${item.deletedAt?"Masqué le ":"Signalé le "}${htmlEscape(formatDateShort(item.deletedAt||item.createdAt)||"Date inconnue")}</span></span>
+    </div>`).join(""):`<div class="s-sub">Aucun défaut renseigné.</div>`}
+    <div class="vehicle-history-title">Historique des affectations</div>
+    ${assignments.length?`<table class="vehicle-history-table"><thead><tr><th>Collaborateur</th><th>Début</th><th>Fin</th></tr></thead><tbody>${assignments.map(item=>
+      `<tr><td>${htmlEscape(item.collaborator)}</td><td>${htmlEscape(formatDateShort(item.startDate)||"—")}</td><td>${htmlEscape(formatDateShort(item.endDate)||"En cours")}</td></tr>`
+    ).join("")}</tbody></table>`:`<div class="s-sub">Aucune affectation enregistrée.</div>`}`);
+  document.getElementById("vehicle-detail-edit").dataset.index=String(index);
+  document.getElementById("vehicle-detail-modal-bg").classList.add("open");
+}
+function closeVehicleDetails(){
+  document.getElementById("vehicle-detail-modal-bg").classList.remove("open");
+}
+function editVehicleFromDetails(){
+  const index=Number(document.getElementById("vehicle-detail-edit").dataset.index);
+  closeVehicleDetails();
+  openVehicleForm(index);
+}
 function openVehicleForm(index){
   editingVehicleIdx=index;
   const vehicle=index!=null?sheetVehicles[index]:null;
@@ -2390,6 +2590,9 @@ function openVehicleForm(index){
   document.getElementById("f-vehicle-status").value=vehicle?.status||"Disponible";
   document.getElementById("f-vehicle-mileage").value=vehicle?.mileage||"";
   document.getElementById("f-vehicle-mileage-date").value=vehicle?.mileageDate||"";
+  document.getElementById("f-vehicle-revision-date").value=vehicle?.revisionDate||"";
+  document.getElementById("f-vehicle-revision-mileage").value=vehicle?.revisionMileage??"";
+  document.getElementById("f-vehicle-revision-interval").value=vehicle?.revisionInterval??"";
   renderVehicleDefectsForm(vehicle?.registration||"");
   document.getElementById("vehicle-defect-editor").style.display="none";
   document.getElementById("f-vehicle-defect").value="";
@@ -2532,7 +2735,8 @@ function closeVehicleForm(){
 }
 async function writeVehicle(vehicle){
   const values={registration:vehicle.registration,make:vehicle.make,model:vehicle.model,status:vehicle.status,
-  mileage:vehicle.mileage,mileageDate:vehicle.mileageDate};
+  mileage:vehicle.mileage,mileageDate:vehicle.mileageDate,revisionDate:vehicle.revisionDate,
+  revisionMileage:vehicle.revisionMileage,revisionInterval:vehicle.revisionInterval};
   if(vehicle._sheetRow)await sheetUpdateMerged(SHEET_TABS.vehicles,vehicle._sheetRow,vehicleCI,vehicleHC,values);
   else{
     const range=await sheetAppend(SHEET_TABS.vehicles,[buildRowFromMap(vehicleCI,vehicleHC,values)]);
@@ -2599,6 +2803,23 @@ async function saveVehicle(){
   if(mileage!==""&&(!Number.isFinite(mileage)||mileage<0)){
     showToast("Le kilométrage doit être un nombre positif",true);return;
   }
+  const revisionDate=document.getElementById("f-vehicle-revision-date").value;
+  const revisionMileageInput=document.getElementById("f-vehicle-revision-mileage").value.trim();
+  const revisionMileage=revisionMileageInput===""?"":Number(revisionMileageInput);
+  const revisionIntervalInput=document.getElementById("f-vehicle-revision-interval").value.trim();
+  const revisionInterval=revisionIntervalInput===""?"":Number(revisionIntervalInput);
+  if((revisionDate==="")!==(revisionMileageInput==="")){
+    showToast("Renseigne à la fois la date et le kilométrage de la dernière révision",true);return;
+  }
+  if(revisionMileage!==""&&(!Number.isInteger(revisionMileage)||revisionMileage<0)){
+    showToast("Le kilométrage de révision doit être un entier positif",true);return;
+  }
+  if(revisionInterval!==""&&(!Number.isInteger(revisionInterval)||revisionInterval<=0)){
+    showToast("L’intervalle entre révisions doit être un nombre entier positif",true);return;
+  }
+  if(revisionInterval!==""&&!revisionDate){
+    showToast("Renseigne la dernière révision pour calculer la prochaine échéance",true);return;
+  }
   const collaborator=document.getElementById("f-vehicle-collab").value;
   let status=document.getElementById("f-vehicle-status").value;
   if(collaborator&&(status==="En réparation"||status==="Hors service")){
@@ -2610,20 +2831,38 @@ async function saveVehicle(){
     registration,make:document.getElementById("f-vehicle-make").value.trim(),
     model:document.getElementById("f-vehicle-model").value.trim(),status,mileage,
     mileageDate:document.getElementById("f-vehicle-mileage-date").value||(mileage!==""?todayInputDate():""),
+    revisionDate,revisionMileage,revisionInterval,
     _sheetRow:existing?._sheetRow,
   };
   const startDate=document.getElementById("f-vehicle-assignment-start").value;
   const button=document.getElementById("vehicle-save-btn");
   button.textContent="⏳";
+  let revisionHistorySaved=true;
   try{
     await writeVehicle(vehicle);
+    const revisionChanged=vehicle._revisionHistoryPending||existing?._revisionHistoryPending||(!existing&&revisionDate)||(
+      existing&&(existing.revisionDate!==revisionDate||String(existing.revisionMileage||"")!==String(revisionMileage||""))
+    );
+    if(revisionChanged&&revisionDate&&revisionMileage!==""){
+      const historyItem={registration,date:revisionDate,mileage:revisionMileage};
+      try{
+        const range=await sheetAppend(SHEET_TABS.vehicleRevisions,[buildRowFromMap(vehicleRevisionCI,vehicleRevisionHC,historyItem)]);
+        historyItem._sheetRow=sheetRowFromAppendRange(range);
+        sheetVehicleRevisions.push(historyItem);
+        delete vehicle._revisionHistoryPending;
+      }catch(error){
+        console.warn("Enregistrement de l’historique de révision impossible",error);
+        vehicle._revisionHistoryPending=true;
+        revisionHistorySaved=false;
+      }
+    }
     if(existing){
       vehicle._sheetRow=existing._sheetRow;
       sheetVehicles[editingVehicleIdx]=vehicle;
     }else{
       sheetVehicles.push(vehicle);
     }
-    if(existing?.registration!==registration){
+    if(existing&&existing.registration!==registration){
       for(const assignment of sheetVehicleAssignments.filter(a=>a.registration===existing.registration)){
         await sheetUpdateMerged(SHEET_TABS.vehicleAssignments,assignment._sheetRow,vehicleAssignmentCI,vehicleAssignmentHC,{registration});
         assignment.registration=registration;
@@ -2632,10 +2871,14 @@ async function saveVehicle(){
         await sheetUpdateMerged(SHEET_TABS.vehicleDefects,defect._sheetRow,vehicleDefectCI,vehicleDefectHC,{registration});
         defect.registration=registration;
       }
+      for(const revision of sheetVehicleRevisions.filter(item=>item.registration===existing.registration)){
+        await sheetUpdateMerged(SHEET_TABS.vehicleRevisions,revision._sheetRow,vehicleRevisionCI,vehicleRevisionHC,{registration});
+        revision.registration=registration;
+      }
     }
     await setVehicleAssignment(vehicle,collaborator,startDate);
-    closeVehicleForm();renderSidebarVehicles();updateEventVehicleOptions();
-    showToast("Véhicule enregistré ✓");
+    closeVehicleForm();renderSidebarVehicles();updateEventVehicleOptions();renderNotificationCenter();
+    showToast(revisionHistorySaved?"Véhicule enregistré ✓":"Véhicule enregistré, mais l’historique de révision n’a pas été sauvegardé",!revisionHistorySaved);
   }catch(e){
     console.warn("Enregistrement du véhicule impossible",e);
     showToast(e.message||"Erreur d’enregistrement du véhicule",true);
@@ -2748,7 +2991,7 @@ async function saveMat(){
     sheetMat.push(m);
     await sheetAppend(SHEET_TABS.mat,[buildRowFromMap(matCI,matHC,m)]);
   }
-  btn.textContent="Enregistrer";closeMatForm();updateMatCategoryOptions();renderSidebarMat();updateModalMat();
+  btn.textContent="Enregistrer";closeMatForm();updateMatCategoryOptions();renderSidebarMat();updateModalMat();renderNotificationCenter();
   showToast("Matériel enregistré ✓");
 }
 function updateModalMat(){
@@ -5029,6 +5272,7 @@ async function saveExpense(event){
         {mileage,mileageDate:date},SHEET_ID);
       vehicle.mileage=mileage;vehicle.mileageDate=date;
       renderSidebarVehicles();
+      renderNotificationCenter();
       showToast("Frais enregistré et kilométrage du véhicule mis à jour");
     }catch(error){
       console.warn("Mise à jour du kilométrage impossible",error);
