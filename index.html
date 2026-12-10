@@ -994,6 +994,18 @@ function vehicleRevisionInfo(vehicle){
   return {lastMileage,interval,currentMileage,nextMileage,alertMileage,
     active:currentMileage!==null&&currentMileage>=alertMileage,overdue:currentMileage!==null&&currentMileage>=nextMileage};
 }
+function vehicleRevisionAlerts(){
+  return sheetVehicles.flatMap((vehicle,index)=>{
+    const revision=vehicleRevisionInfo(vehicle);
+    if(!revision?.active)return [];
+    return [{
+      index,revision,icon:"🚗",title:`Révision ${vehicle.registration}`,
+      detail:revision.overdue
+        ?`Échéance dépassée de ${(revision.currentMileage-revision.nextMileage).toLocaleString("fr-FR")} km · prévue à ${revision.nextMileage.toLocaleString("fr-FR")} km`
+        :`À prévoir à ${revision.nextMileage.toLocaleString("fr-FR")} km · véhicule à ${revision.currentMileage.toLocaleString("fr-FR")} km`,
+    }];
+  });
+}
 function closeNotificationPanel(){
   document.getElementById("notification-panel")?.classList.remove("open");
   document.getElementById("notification-toggle")?.setAttribute("aria-expanded","false");
@@ -1004,22 +1016,11 @@ function toggleNotificationPanel(event){
   const isOpen=panel.classList.toggle("open");
   document.getElementById("notification-toggle").setAttribute("aria-expanded",String(isOpen));
 }
-function renderNotificationCenter(){
+function renderNotificationCenter(alerts=vehicleRevisionAlerts()){
   const count=document.getElementById("notification-count");
   const toggle=document.getElementById("notification-toggle");
   const list=document.getElementById("notification-list");
   if(!count||!toggle||!list)return;
-  const alerts=[];
-  sheetVehicles.forEach((vehicle,index)=>{
-    const revision=vehicleRevisionInfo(vehicle);
-    if(revision?.active){
-      alerts.push({icon:"🚗",title:`Révision ${vehicle.registration}`,
-        detail:revision.overdue
-          ?`Échéance dépassée de ${(revision.currentMileage-revision.nextMileage).toLocaleString("fr-FR")} km · prévue à ${revision.nextMileage.toLocaleString("fr-FR")} km`
-          :`À prévoir à ${revision.nextMileage.toLocaleString("fr-FR")} km · véhicule à ${revision.currentMileage.toLocaleString("fr-FR")} km`,
-        index});
-    }
-  });
   count.textContent=String(alerts.length);
   count.classList.toggle("empty",alerts.length===0);
   toggle.setAttribute("aria-label",`${alerts.length} notification${alerts.length===1?"":"s"}`);
@@ -1060,6 +1061,7 @@ async function waitForGoogle(){
 
 async function loadAll(){
   await loadSheetData();
+  renderNotificationCenter();
   await loadCalendar();
   startCalendarAutoRefresh();
 }
@@ -2478,6 +2480,8 @@ function setEventVehicleFromEvent(ev){
 function renderSidebarVehicles(){
   const listEl=document.getElementById("s-vehicle-list");
   if(!listEl)return;
+  const revisionAlerts=vehicleRevisionAlerts();
+  const revisionByIndex=new Map(revisionAlerts.map(alert=>[alert.index,alert.revision]));
   const q=normalizeText(document.getElementById("s-search-vehicle")?.value||"");
   const list=sheetVehicles.filter(v=>!q||normalizeText([v.registration,v.make,v.model,activeVehicleAssignment(v)?.collaborator,
     ...sheetVehicleDefects.filter(d=>d.registration===v.registration).map(d=>d.description)].join(" ")).includes(q));
@@ -2489,7 +2493,7 @@ function renderSidebarVehicles(){
     const busy=eventAssignments.length>0;
     const detail=[vehicle.make,vehicle.model].filter(Boolean).join(" ");
     const mileage=vehicle.mileage!==""&&vehicle.mileage!=null?`${Number(vehicle.mileage).toLocaleString("fr-FR")} km${vehicle.mileageDate?` · ${formatDateShort(vehicle.mileageDate)}`:""}`:"...Km";
-    const revision=vehicleRevisionInfo(vehicle);
+    const revision=revisionByIndex.get(index);
     const allDefects=vehicleDefectsFor(vehicle.registration);
     const defects=allDefects.filter(defect=>!defect.deletedAt);
     const archivedDefects=allDefects.filter(defect=>defect.deletedAt);
@@ -2528,7 +2532,7 @@ function renderSidebarVehicles(){
       <div class="vehicle-actions"><button class="s-edit" onclick="openVehicleForm(${index})" title="Modifier">✏️</button></div>
     </div>`;
   }).join("");
-  renderNotificationCenter();
+  renderNotificationCenter(revisionAlerts);
 }
 function openVehicleDetails(index){
   const vehicle=sheetVehicles[index];
