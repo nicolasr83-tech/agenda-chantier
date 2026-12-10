@@ -1033,7 +1033,7 @@ function renderNotificationCenter(alerts=vehicleRevisionAlerts()){
   count.textContent=String(alerts.length);
   count.classList.toggle("empty",alerts.length===0);
   toggle.setAttribute("aria-label",`${alerts.length} notification${alerts.length===1?"":"s"}`);
-  toggle.innerHTML=`🔔 <span class="notification-count ${alerts.length?"":"empty"}">${alerts.length}</span> notification${alerts.length===1?"":"s"} ▾`;
+  toggle.innerHTML=`🔔 <span id="notification-count" class="notification-count ${alerts.length?"":"empty"}">${alerts.length}</span> notification${alerts.length===1?"":"s"} ▾`;
   list.innerHTML=alerts.length?alerts.map(alert=>`<button type="button" class="notification-item" data-vehicle-index="${alert.index}">
     <span class="notification-item-icon">${alert.icon}</span><span><strong>${htmlEscape(alert.title)}</strong><small>${htmlEscape(alert.detail)}</small></span>
   </button>`).join(""):`<div class="notification-empty">Aucune notification</div>`;
