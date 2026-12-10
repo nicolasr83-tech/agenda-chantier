@@ -35,7 +35,8 @@ html,body{height:100%;background:var(--grey);font-family:-apple-system,BlinkMacS
 .notification-panel.open{display:block}
 .notification-panel-title{padding:11px 13px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--navy)}
 .notification-list{padding:4px 8px}
-.notification-item{display:flex;gap:9px;padding:9px 5px;border-bottom:1px solid var(--border);font-size:12px;line-height:1.4}
+.notification-item{display:flex;width:100%;gap:9px;padding:9px 5px;border:0;border-bottom:1px solid var(--border);background:var(--white);text-align:left;font:inherit;font-size:12px;line-height:1.4;cursor:pointer}
+.notification-item:hover{background:var(--grey)}
 .notification-item:last-child{border-bottom:0}
 .notification-item-icon{flex:0 0 auto}
 .notification-item strong{display:block;color:var(--navy)}
@@ -1016,20 +1017,21 @@ function renderNotificationCenter(){
         detail:revision.overdue
           ?`Échéance dépassée de ${(revision.currentMileage-revision.nextMileage).toLocaleString("fr-FR")} km · prévue à ${revision.nextMileage.toLocaleString("fr-FR")} km`
           :`À prévoir à ${revision.nextMileage.toLocaleString("fr-FR")} km · véhicule à ${revision.currentMileage.toLocaleString("fr-FR")} km`,
-        action:`openVehicleDetails(${index})`});
+        index});
     }
-  });
-  sheetMat.filter(item=>item.unavailable).forEach(item=>{
-    alerts.push({icon:"🔧",title:`Matériel en révision · ${item.name}`,
-      detail:item.cat||"Indisponible",action:"switchSTab('materiel')"});
   });
   count.textContent=String(alerts.length);
   count.classList.toggle("empty",alerts.length===0);
   toggle.setAttribute("aria-label",`${alerts.length} notification${alerts.length===1?"":"s"}`);
   toggle.innerHTML=`🔔 <span class="notification-count ${alerts.length?"":"empty"}">${alerts.length}</span> notification${alerts.length===1?"":"s"} ▾`;
-  list.innerHTML=alerts.length?alerts.map(alert=>`<div class="notification-item" role="button" tabindex="0" onclick="${alert.action};closeNotificationPanel()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${alert.action};closeNotificationPanel()}">
+  list.innerHTML=alerts.length?alerts.map(alert=>`<button type="button" class="notification-item" data-vehicle-index="${alert.index}">
     <span class="notification-item-icon">${alert.icon}</span><span><strong>${htmlEscape(alert.title)}</strong><small>${htmlEscape(alert.detail)}</small></span>
-  </div>`).join(""):`<div class="notification-empty">Aucune notification</div>`;
+  </button>`).join(""):`<div class="notification-empty">Aucune notification</div>`;
+  list.querySelectorAll("[data-vehicle-index]").forEach(button=>button.addEventListener("click",()=>{
+    const index=Number(button.dataset.vehicleIndex);
+    closeNotificationPanel();
+    openVehicleDetails(index);
+  }));
 }
 document.addEventListener("click",event=>{
   if(!event.target.closest("#notification-center"))closeNotificationPanel();
@@ -2417,7 +2419,6 @@ async function loadSheetVehicles(){
   updateVehicleCollabOptions();
   renderSidebarVehicles();
   updateEventVehicleOptions();
-  renderNotificationCenter();
 }
 async function reloadSheetVehicles(){
   const btn=document.querySelector('[onclick="reloadSheetVehicles()"]');
@@ -2527,6 +2528,7 @@ function renderSidebarVehicles(){
       <div class="vehicle-actions"><button class="s-edit" onclick="openVehicleForm(${index})" title="Modifier">✏️</button></div>
     </div>`;
   }).join("");
+  renderNotificationCenter();
 }
 function openVehicleDetails(index){
   const vehicle=sheetVehicles[index];
@@ -2877,7 +2879,7 @@ async function saveVehicle(){
       }
     }
     await setVehicleAssignment(vehicle,collaborator,startDate);
-    closeVehicleForm();renderSidebarVehicles();updateEventVehicleOptions();renderNotificationCenter();
+    closeVehicleForm();renderSidebarVehicles();updateEventVehicleOptions();
     showToast(revisionHistorySaved?"Véhicule enregistré ✓":"Véhicule enregistré, mais l’historique de révision n’a pas été sauvegardé",!revisionHistorySaved);
   }catch(e){
     console.warn("Enregistrement du véhicule impossible",e);
