@@ -4279,6 +4279,16 @@ function recapPeriodBounds(year,month,period){
   const end=period?.endDate||"";
   return {start:start||first,end:end||last,custom:!!(start||end)};
 }
+function isRecapPeriodContinuation(dos,year,month,period){
+  if(!period?.startDate||period.endDate)return false;
+  const previousMonth=new Date(year,month-1,1,12);
+  const previousPeriod=recapPointagePeriods[recapPointagePeriodKey(
+    dos,previousMonth.getFullYear(),previousMonth.getMonth()
+  )];
+  if(!previousPeriod?.startDate&&!previousPeriod?.endDate)return false;
+  const previousBounds=recapPeriodBounds(previousMonth.getFullYear(),previousMonth.getMonth(),previousPeriod);
+  return period.startDate===addDateDays(previousBounds.end,1);
+}
 function recapPeriodLabel(dos,year,month,periods=recapPointagePeriods){
   const bounds=recapPeriodBounds(year,month,periods[recapPointagePeriodKey(dos,year,month)]);
   const dates=`${formatDateShort(bounds.start)} – ${formatDateShort(bounds.end)}`;
@@ -4550,7 +4560,10 @@ async function loadRecapData(){
       if(parsed[dos]?.length)recapByDossier[dos]=parsed[dos];
     });
     configuredPeriods.forEach(item=>{
-      if(!recapByDossier[item.dos])recapByDossier[item.dos]=[];
+      const period=recapPointagePeriods[recapPointagePeriodKey(item.dos)];
+      if(!recapByDossier[item.dos]&&!isRecapPeriodContinuation(item.dos,recapYear,recapMonth,period)){
+        recapByDossier[item.dos]=[];
+      }
     });
     recapSelected=new Set(["GLOBAL",...Object.keys(recapByDossier)]);
     renderRecapList();
